@@ -9,20 +9,20 @@ class Key {   // Vk = Windows code (wheel: 1001/1002), Ue = the engine's name, R
   public static readonly List<Key> All = Make();
   static List<Key> Make() {
     var L = new List<Key>(); Action<int,string,string> a = (v,u,r) => L.Add(new Key{ Vk = v, Ue = u, Ru = r });
-    a(1,"LeftMouseButton","ЛКМ"); a(2,"RightMouseButton","ПКМ"); a(4,"MiddleMouseButton","Средняя кнопка"); a(5,"ThumbMouseButton","Боковая кнопка 1"); a(6,"ThumbMouseButton2","Боковая кнопка 2");
-    a(1001,"MouseScrollUp","Колесо вверх"); a(1002,"MouseScrollDown","Колесо вниз");
-    a(8,"BackSpace","Backspace"); a(9,"Tab","Tab"); a(13,"Enter","Enter"); a(20,"CapsLock","Caps Lock"); a(27,"Escape","Esc"); a(32,"SpaceBar","Пробел"); a(33,"PageUp","Page Up"); a(34,"PageDown","Page Down"); a(35,"End","End"); a(36,"Home","Home");
-    a(37,"Left","Стрелка влево"); a(38,"Up","Стрелка вверх"); a(39,"Right","Стрелка вправо"); a(40,"Down","Стрелка вниз"); a(45,"Insert","Insert");
+    a(1,"LeftMouseButton","ЛКМ|Left click"); a(2,"RightMouseButton","ПКМ|Right click"); a(4,"MiddleMouseButton","Средняя кнопка|Middle click"); a(5,"ThumbMouseButton","Боковая кнопка 1|Side button 1"); a(6,"ThumbMouseButton2","Боковая кнопка 2|Side button 2");
+    a(1001,"MouseScrollUp","Колесо вверх|Wheel up"); a(1002,"MouseScrollDown","Колесо вниз|Wheel down");
+    a(8,"BackSpace","Backspace"); a(9,"Tab","Tab"); a(13,"Enter","Enter"); a(20,"CapsLock","Caps Lock"); a(27,"Escape","Esc"); a(32,"SpaceBar","Пробел|Space"); a(33,"PageUp","Page Up"); a(34,"PageDown","Page Down"); a(35,"End","End"); a(36,"Home","Home");
+    a(37,"Left","Стрелка влево|Left arrow"); a(38,"Up","Стрелка вверх|Up arrow"); a(39,"Right","Стрелка вправо|Right arrow"); a(40,"Down","Стрелка вниз|Down arrow"); a(45,"Insert","Insert");
     var d = new[]{ "Zero","One","Two","Three","Four","Five","Six","Seven","Eight","Nine" };
     for (int i = 0; i < 10; i++) { a(48+i, d[i], i.ToString()); a(96+i, "NumPad"+d[i], "Num "+i); }
     for (int i = 0; i < 26; i++) { var c = ((char)(65+i)).ToString(); a(65+i, c, c); }
     a(106,"Multiply","Num *"); a(107,"Add","Num +"); a(109,"Subtract","Num -"); a(110,"Decimal","Num ."); a(111,"Divide","Num /");
     for (int i = 1; i <= 12; i++) a(111+i, "F"+i, "F"+i);
-    a(160,"LeftShift","Левый Shift"); a(161,"RightShift","Правый Shift"); a(162,"LeftControl","Левый Ctrl"); a(163,"RightControl","Правый Ctrl"); a(164,"LeftAlt","Левый Alt"); a(165,"RightAlt","Правый Alt");
+    a(160,"LeftShift","Левый Shift|Left Shift"); a(161,"RightShift","Правый Shift|Right Shift"); a(162,"LeftControl","Левый Ctrl|Left Ctrl"); a(163,"RightControl","Правый Ctrl|Right Ctrl"); a(164,"LeftAlt","Левый Alt|Left Alt"); a(165,"RightAlt","Правый Alt|Right Alt");
     return L; }
   public static Key ByVk(int v) { return All.FirstOrDefault(k => k.Vk == v); }
   public static Key ByUe(string u) { return All.FirstOrDefault(k => k.Ue.Equals(u, StringComparison.OrdinalIgnoreCase)); }
-  public static string Name(string ue) { if (ue == null) return "—"; var k = ByUe(ue); return k == null ? ue : k.Ru; }
+  public static string Name(string ue) { if (ue == null) return "—"; var k = ByUe(ue); return k == null ? ue : Lang.T(k.Ru); }
 }
 class KeyRow {
   public string Title, Group, Action, Axis, Fixed, Cam; public int Scale;   // Cam = key name in RhombusLean.ini
@@ -32,7 +32,7 @@ class KeyRow {
   public IEnumerable<string> Used { get { return Keys.Where(k => k != null).Distinct(); } }
 }
 static class Controls {
-  const string MainG = "Действия", CamG = "Полёт камеры (только у перископа)", TkG = "Телекинез: предмет в руках", MenuG = "Меню";
+  const string MainG = "Действия|Actions", CamG = "Полёт камеры (только у перископа)|Camera flight (only at the periscope)", TkG = "Телекинез: предмет в руках|Telekinesis: held object", MenuG = "Меню|Menu";
   static string Paks { get { return Path.Combine(Settings.Root, @"PsychonautsInTheRhombusOfRuin\Content\Paks"); } }
   public static string GamePak { get { return Path.Combine(Paks, "PsychonautsInTheRhombusOfRuin-WindowsNoEditor.pak"); } }
   public static string OurPak { get { return Path.Combine(Paks, "ZZ_RhombusControls_P.pak"); } }
@@ -50,16 +50,16 @@ static class Controls {
   public static List<KeyRow> Rows() {
     var L = new List<KeyRow>();
     Action<string,string,string> a = (t,n,f) => L.Add(new KeyRow{ Group = MainG, Title = t, Action = n, Fixed = f });
-    a("Взаимодействие","Poke","Enter"); a("Ясновидение","Clairvoyance",null); a("Пси-удар","Psi Blast",null); a("Телекинез","Telekinesis",null); a("Пирокинез","Pyro",null);
-    a("Пауза","Pause","Escape"); a("Повернуть взгляд вперёд","ResetViewToFront",null); a("Показать прицел","HoldTargetIndicator",null);
+    a(Lang.T("Взаимодействие|Interact"),"Poke","Enter"); a(Lang.T("Ясновидение|Clairvoyance"),"Clairvoyance",null); a(Lang.T("Пси-удар|Psi blast"),"Psi Blast",null); a(Lang.T("Телекинез|Telekinesis"),"Telekinesis",null); a(Lang.T("Пирокинез|Pyrokinesis"),"Pyro",null);
+    a(Lang.T("Пауза|Pause"),"Pause","Escape"); a(Lang.T("Повернуть взгляд вперёд|Look forward"),"ResetViewToFront",null); a(Lang.T("Показать прицел|Show pointer"),"HoldTargetIndicator",null);
     Action<string,string> c = (t,n) => L.Add(new KeyRow{ Group = CamG, Title = t, Cam = n });
-    c("Вперёд, куда смотришь","KeyForward"); c("Назад","KeyBack"); c("Влево","KeyLeft"); c("Вправо","KeyRight"); c("Вверх","KeyUp"); c("Вниз","KeyDown"); c("Вернуть камеру на место","KeyHome");
+    c(Lang.T("Вперёд, куда смотришь|Forward, where you look"),"KeyForward"); c(Lang.T("Назад|Back"),"KeyBack"); c(Lang.T("Влево|Left"),"KeyLeft"); c(Lang.T("Вправо|Right"),"KeyRight"); c(Lang.T("Вверх|Up"),"KeyUp"); c(Lang.T("Вниз|Down"),"KeyDown"); c(Lang.T("Вернуть камеру на место|Return the camera"),"KeyHome");
     Action<string,string,string,int> x = (t,n,ax,s) => L.Add(new KeyRow{ Group = TkG, Title = t, Action = n, Axis = ax, Scale = s });
-    x("Дальше","TKDistMore","TKDistance",1); x("Ближе","TKDistLess","TKDistance",-1); x("Наклонить: стрелка вверх",null,"TKPitch",-1); x("Наклонить: стрелка вниз",null,"TKPitch",1);
-    x("Повернуть влево",null,"TKYaw",-1); x("Повернуть вправо",null,"TKYaw",1); x("Крен в одну сторону",null,"TKRoll",1); x("Крен в другую сторону",null,"TKRoll",-1);
-    L[L.Count-6].Title = "Наклонить в одну сторону"; L[L.Count-5].Title = "Наклонить в другую сторону";
+    x(Lang.T("Дальше|Farther"),"TKDistMore","TKDistance",1); x(Lang.T("Ближе|Closer"),"TKDistLess","TKDistance",-1); x(Lang.T("Наклонить: стрелка вверх|Tilt: up arrow"),null,"TKPitch",-1); x(Lang.T("Наклонить: стрелка вниз|Tilt: down arrow"),null,"TKPitch",1);
+    x(Lang.T("Повернуть влево|Turn left"),null,"TKYaw",-1); x(Lang.T("Повернуть вправо|Turn right"),null,"TKYaw",1); x(Lang.T("Крен в одну сторону|Roll one way"),null,"TKRoll",1); x(Lang.T("Крен в другую сторону|Roll the other way"),null,"TKRoll",-1);
+    L[L.Count-6].Title = Lang.T("Наклонить в одну сторону|Tilt one way"); L[L.Count-5].Title = Lang.T("Наклонить в другую сторону|Tilt the other way");
     Action<string,string> m = (t,n) => L.Add(new KeyRow{ Group = MenuG, Title = t, Action = n });
-    m("Ползунок влево","SliderLeft"); m("Ползунок вправо","SliderRight"); m("Назад","MenuCancel");
+    m(Lang.T("Ползунок влево|Slider left"),"SliderLeft"); m(Lang.T("Ползунок вправо|Slider right"),"SliderRight"); m(Lang.T("Назад|Back"),"MenuCancel");
     return L; }
 
   // ---- DefaultInput.ini
@@ -114,7 +114,7 @@ static class Controls {
   public static void Ensure() { int sens; var rows = Load(false, out sens); var p = Pack(rows, sens); if (!File.Exists(OurPak) || !File.ReadAllBytes(OurPak).SequenceEqual(p)) Put(OurPak, p); }
   static void Put(string file, byte[] data) { File.WriteAllBytes(file+".new", data); if (File.Exists(file)) File.Replace(file+".new", file, null); else File.Move(file+".new", file); }
   public static void Save(List<KeyRow> rows, int sens) {
-    if (Game.Running()) throw new InvalidOperationException("Сначала закройте игру: пока она открыта, клавиши не сохранить.");
+    if (Game.Running()) throw new InvalidOperationException(Lang.T("Сначала закройте игру: пока она открыта, клавиши не сохранить.|Close the game first: keys cannot be saved while it is open."));
     string cam = CameraText(rows); Put(OurPak, Pack(rows, sens));
     Put(LeanIni, Utf.GetBytes(cam)); }
 
@@ -122,30 +122,30 @@ static class Controls {
     var res = new List<string>();
     for (int i = 0; i < rows.Count; i++) for (int j = i+1; j < rows.Count; j++) { var a = rows[i]; var b = rows[j]; if (a.Group != b.Group && (a.Group == MenuG || b.Group == MenuG || (a.Group == CamG && b.Group == TkG))) continue;
       foreach (var k in a.Used.Concat(new[]{ a.Fixed }).Where(q => q != null).Distinct().Where(q => b.Fixed == q || b.Used.Contains(q))) {
-        res.Add(Key.Name(k)+": «"+a.Title+"» и «"+b.Title+"»"); marks.Add(i+":"+a.Keys.IndexOf(k)); marks.Add(j+":"+b.Keys.IndexOf(k)); } }
+        res.Add(Key.Name(k)+Lang.T(": «|: \"")+a.Title+Lang.T("» и «|\" and \"")+b.Title+Lang.T("»|\"")); marks.Add(i+":"+a.Keys.IndexOf(k)); marks.Add(j+":"+b.Keys.IndexOf(k)); } }
     return res; }
 }
 class KeysForm : Form, IMessageFilter {
   [DllImport("user32.dll")] static extern uint MapVirtualKey(uint c, uint t);
   readonly DataGridView g = new DataGridView(); readonly Label hint = new Label(); readonly NumericUpDown sens = new NumericUpDown(); readonly Button save;
   List<KeyRow> rows; int row = -1, col; bool dirty, filling;
-  const string Idle = "Щёлкните по клавише и нажмите новую. Колесо и кнопки мыши тоже подходят.";
+  static string Idle { get { return Lang.T("Щёлкните по клавише и нажмите новую. Колесо и кнопки мыши тоже подходят.|Click a key and press a new one. The mouse wheel and buttons work too."); } }
   static Button B(string t) { return new Button{ Text = t, AutoSize = true, Padding = new Padding(6,3,6,3) }; }
   public KeysForm() {
-    Text = "Клавиши"; Font = new Font("Segoe UI", 10f); AutoScaleMode = AutoScaleMode.Dpi; ClientSize = new Size(640, 620); MinimumSize = new Size(560, 400); StartPosition = FormStartPosition.CenterParent; MinimizeBox = MaximizeBox = false; Padding = new Padding(12); ShowInTaskbar = false;
+    Text = Lang.T("Клавиши|Keys"); Font = new Font("Segoe UI", 10f); AutoScaleMode = AutoScaleMode.Dpi; ClientSize = new Size(640, 620); MinimumSize = new Size(560, 400); StartPosition = FormStartPosition.CenterParent; MinimizeBox = MaximizeBox = false; Padding = new Padding(12); ShowInTaskbar = false;
     g.Dock = DockStyle.Fill; g.ReadOnly = true; g.AllowUserToAddRows = g.AllowUserToDeleteRows = g.AllowUserToResizeRows = g.AllowUserToResizeColumns = g.RowHeadersVisible = g.MultiSelect = false; g.BackgroundColor = SystemColors.Window; g.BorderStyle = BorderStyle.FixedSingle;
     g.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill; g.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize; g.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCells; g.DefaultCellStyle.Padding = new Padding(3); g.EnableHeadersVisualStyles = false; g.StandardTab = true;
-    g.Columns.Add("a","Действие"); g.Columns.Add("k1","Клавиша"); g.Columns.Add("k2","Ещё одна"); g.Columns[0].FillWeight = 48; g.Columns[1].FillWeight = g.Columns[2].FillWeight = 26; foreach (DataGridViewColumn c in g.Columns) c.SortMode = DataGridViewColumnSortMode.NotSortable;
+    g.Columns.Add("a",Lang.T("Действие|Action")); g.Columns.Add("k1",Lang.T("Клавиша|Key")); g.Columns.Add("k2",Lang.T("Ещё одна|Another")); g.Columns[0].FillWeight = 48; g.Columns[1].FillWeight = g.Columns[2].FillWeight = 26; foreach (DataGridViewColumn c in g.Columns) c.SortMode = DataGridViewColumnSortMode.NotSortable;
     hint.Dock = DockStyle.Bottom; hint.AutoSize = false; hint.Height = 86; hint.Padding = new Padding(0,8,0,0);
-    var bar = new FlowLayoutPanel{ Dock = DockStyle.Bottom, AutoSize = true }; save = B("Сохранить"); var def = B("По умолчанию"); sens.Minimum = 10; sens.Maximum = 500; sens.Increment = 10; sens.Width = 70; sens.Margin = new Padding(3,6,3,3);
-    bar.Controls.AddRange(new Control[]{ save, def, new Label{ Text = "Чувствительность мыши, %", AutoSize = true, Margin = new Padding(24,9,3,3) }, sens }); Controls.Add(g); Controls.Add(hint); Controls.Add(bar);
+    var bar = new FlowLayoutPanel{ Dock = DockStyle.Bottom, AutoSize = true }; save = B(Lang.T("Сохранить|Save")); var def = B(Lang.T("По умолчанию|Defaults")); sens.Minimum = 10; sens.Maximum = 500; sens.Increment = 10; sens.Width = 70; sens.Margin = new Padding(3,6,3,3);
+    bar.Controls.AddRange(new Control[]{ save, def, new Label{ Text = Lang.T("Чувствительность мыши, %|Mouse sensitivity, %"), AutoSize = true, Margin = new Padding(24,9,3,3) }, sens }); Controls.Add(g); Controls.Add(hint); Controls.Add(bar);
     int s; rows = Controls_Load(false, out s); Fill(); SetSens(s);
     g.CellMouseClick += (o,e) => { if (e.Button == MouseButtons.Left) Begin(e.RowIndex, e.ColumnIndex); };
     g.KeyDown += (o,e) => { if (e.KeyCode == Keys.Enter && g.CurrentCell != null) { e.Handled = true; Begin(g.CurrentCell.RowIndex, g.CurrentCell.ColumnIndex); } };
     sens.ValueChanged += delegate { if (!filling) dirty = true; };
     def.Click += delegate { int d; rows = Controls_Load(true, out d); SetSens(d); dirty = true; Fill(); };
     save.Click += delegate { if (DoSave()) { DialogResult = DialogResult.OK; } };
-    FormClosing += (o,e) => { End(); if (dirty && DialogResult != DialogResult.OK) { var a = MessageBox.Show(this, "Сохранить новые клавиши?", Text, MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question); if (a == DialogResult.Cancel || (a == DialogResult.Yes && !DoSave())) e.Cancel = true; } };
+    FormClosing += (o,e) => { End(); if (dirty && DialogResult != DialogResult.OK) { var a = MessageBox.Show(this, Lang.T("Сохранить новые клавиши?|Save the new keys?"), Text, MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question); if (a == DialogResult.Cancel || (a == DialogResult.Yes && !DoSave())) e.Cancel = true; } };
     Deactivate += delegate { End(); };
   }
   static List<KeyRow> Controls_Load(bool d, out int s) { return global::Controls.Load(d, out s); }
@@ -154,19 +154,19 @@ class KeysForm : Form, IMessageFilter {
   void Fill() {
     var marks = new HashSet<string>(); var bad = global::Controls.Conflicts(rows, marks); int top = g.FirstDisplayedScrollingRowIndex; Point cur = g.CurrentCell == null ? new Point(1,1) : g.CurrentCellAddress; g.Rows.Clear(); string grp = null;
     for (int i = 0; i < rows.Count; i++) { var r = rows[i];
-      if (r.Group != grp) { grp = r.Group; int h = g.Rows.Add(grp,"",""); g.Rows[h].Tag = -1; g.Rows[h].DefaultCellStyle.BackColor = g.Rows[h].DefaultCellStyle.SelectionBackColor = SystemColors.Control; g.Rows[h].DefaultCellStyle.SelectionForeColor = SystemColors.ControlText; g.Rows[h].DefaultCellStyle.Font = new Font(Font, FontStyle.Bold); }
-      int n = g.Rows.Add(r.Title + (r.Fixed == null ? "" : "  (" + Key.Name(r.Fixed) + " — всегда)"), Show(r,0), r.Cam != null ? "" : Show(r,1)); g.Rows[n].Tag = i;
+      if (r.Group != grp) { grp = r.Group; int h = g.Rows.Add(Lang.T(grp),"",""); g.Rows[h].Tag = -1; g.Rows[h].DefaultCellStyle.BackColor = g.Rows[h].DefaultCellStyle.SelectionBackColor = SystemColors.Control; g.Rows[h].DefaultCellStyle.SelectionForeColor = SystemColors.ControlText; g.Rows[h].DefaultCellStyle.Font = new Font(Font, FontStyle.Bold); }
+      int n = g.Rows.Add(r.Title + (r.Fixed == null ? "" : "  (" + Key.Name(r.Fixed) + Lang.T(" — всегда)| always)")), Show(r,0), r.Cam != null ? "" : Show(r,1)); g.Rows[n].Tag = i;
       if (r.Cam != null) g.Rows[n].Cells[2].Style.BackColor = SystemColors.Control;
       for (int c = 0; c < 2; c++) if (marks.Contains(i+":"+c)) { g.Rows[n].Cells[c+1].Style.BackColor = Color.FromArgb(255,226,170); g.Rows[n].Cells[c+1].Style.ForeColor = Color.Black; } }
     if (cur.Y >= 0 && cur.Y < g.Rows.Count) g.CurrentCell = g.Rows[cur.Y].Cells[Math.Max(0,cur.X)]; if (top > 0 && top < g.Rows.Count) g.FirstDisplayedScrollingRowIndex = top;
-    hint.Text = bad.Count == 0 ? Idle : Idle + "\nОдна клавиша на два действия сразу:\n" + string.Join("\n", bad.Take(2)) + (bad.Count > 2 ? "  и ещё " + (bad.Count-2) : ""); }
-  static string Show(KeyRow r, int i) { var k = r.Get(i); return k != null && k[0] == '#' ? "Код " + k.Substring(1) : Key.Name(k); }
+    hint.Text = bad.Count == 0 ? Idle : Idle + Lang.T("\nОдна клавиша на два действия сразу:\n|\nOne key for two actions at once:\n") + string.Join("\n", bad.Take(2)) + (bad.Count > 2 ? Lang.T("  и ещё |  and more: ") + (bad.Count-2) : ""); }
+  static string Show(KeyRow r, int i) { var k = r.Get(i); return k != null && k[0] == '#' ? Lang.T("Код |Code ") + k.Substring(1) : Key.Name(k); }
   void Begin(int y, int x) {
     if (y < 0 || x < 1) return; int i = (int)g.Rows[y].Tag; if (i < 0 || (rows[i].Cam != null && x > 1)) return;
-    End(); row = i; col = x-1; g.CurrentCell = g.Rows[y].Cells[x]; g.Rows[y].Cells[x].Value = "Нажмите…"; hint.Text = "«" + rows[i].Title + "»: нажмите новую клавишу.\nEsc — отмена, Delete — убрать клавишу."; Application.AddMessageFilter(this); }
+    End(); row = i; col = x-1; g.CurrentCell = g.Rows[y].Cells[x]; g.Rows[y].Cells[x].Value = Lang.T("Нажмите…|Press…"); hint.Text = Lang.T("«|\"") + rows[i].Title + Lang.T("»: нажмите новую клавишу.\nEsc — отмена, Delete — убрать клавишу.|\": press a new key.\nEsc to cancel, Delete to clear."); Application.AddMessageFilter(this); }
   void End() { if (row < 0) return; row = -1; Application.RemoveMessageFilter(this); Fill(); }
   void Take(Key k, string why) {
-    var r = rows[row]; int c = col; if (k != null && k.Vk > 1000 && (r.Cam != null || (r.Axis != null && r.Action == null))) { k = null; why = "Колесо сюда не подходит: действие работает, пока клавиша зажата."; }
+    var r = rows[row]; int c = col; if (k != null && k.Vk > 1000 && (r.Cam != null || (r.Axis != null && r.Action == null))) { k = null; why = Lang.T("Колесо сюда не подходит: действие работает, пока клавиша зажата.|The wheel does not fit here: the action works while the key is held."); }
     if (why != null) { End(); hint.Text = why; return; }
     int at = k == null ? -1 : r.Keys.IndexOf(k.Ue); if (at >= 0 && at != c) r.Set(at, null);
     r.Set(c, k == null ? null : k.Ue); dirty = true; End(); }
@@ -181,5 +181,5 @@ class KeysForm : Form, IMessageFilter {
       default: return false; }
     if (vk == 27) { End(); return true; }
     if (vk == 46) { Take(null, null); return true; }
-    var k = Key.ByVk(vk); Take(k, k == null ? "Эта клавиша не подходит, выберите другую." : null); return true; }
+    var k = Key.ByVk(vk); Take(k, k == null ? Lang.T("Эта клавиша не подходит, выберите другую.|This key cannot be used, choose another one.") : null); return true; }
 }

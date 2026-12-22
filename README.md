@@ -16,6 +16,6 @@ This launcher lets you play the game without a VR headset. It also unlocks the f
 ### Installation
 
 1. Download `RhombusLauncher.exe` from the [Releases](../../releases) page and run it. It finds the game in Steam and installs itself into the game folder.
-2. Press "Играть" (Play). After that you can start the game with the usual button in Steam.
+2. Press "Play". After that you can start the game with the usual button in Steam.
 
 Thanks for the inspiration: [Psychonauts Non-VR](https://www.nexusmods.com/psychonautsintherhombusofruin/mods/1). If you have that mod installed, the launcher will offer to turn it off: they don't work together.
