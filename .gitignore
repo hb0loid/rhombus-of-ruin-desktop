@@ -1,0 +1,5 @@
+out/
+*.pak
+*.uasset
+*.umap
+*.sav
